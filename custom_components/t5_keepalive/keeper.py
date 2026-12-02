@@ -144,7 +144,11 @@ class T5Keeper:
     def async_link_device(self) -> None:
         """Show the keep-alive device as connected via the thermostat."""
         dev_reg = dr.async_get(self.hass)
-        own = dev_reg.async_get_device(identifiers={(DOMAIN, self.hkc_entry_id)})
+        ident = (DOMAIN, self.hkc_entry_id)
+        if hasattr(dev_reg, "async_get_device_by_identifier"):  # HA 2026.10+
+            own = dev_reg.async_get_device_by_identifier(ident, self.entry.entry_id)
+        else:
+            own = dev_reg.async_get_device(identifiers={ident})
         target = self.hkc_device_id
         if own is None or target is None or own.via_device_id == target:
             return

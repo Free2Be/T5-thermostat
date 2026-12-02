@@ -20,6 +20,7 @@ from __future__ import annotations
 import asyncio
 import ipaddress
 import logging
+import time
 from dataclasses import dataclass, field
 
 from homeassistant.components import zeroconf as ha_zeroconf
@@ -211,16 +212,26 @@ async def _async_scan_host(host: str) -> int | None:
     # Ephemeral ports first: the T5's HAP server is normally up there.
     ports = iter([*range(49152, 65536), *range(1, 49152)])
     result: list[int] = []
+    open_ports: list[int] = []
 
     async def _worker() -> None:
         for port in ports:
             if result:
                 return
-            if await async_tcp_open(
-                host, port, SCAN_CONNECT_TIMEOUT
-            ) and await async_is_hap_server(host, port):
+            if not await async_tcp_open(host, port, SCAN_CONNECT_TIMEOUT):
+                continue
+            if await async_is_hap_server(host, port):
                 result.append(port)
                 return
+            open_ports.append(port)
 
+    started = time.monotonic()
     await asyncio.gather(*(_worker() for _ in range(SCAN_CONCURRENCY)))
+    _LOGGER.info(
+        "Port scan of %s took %.0fs: HomeKit port %s; other open ports %s",
+        host,
+        time.monotonic() - started,
+        result[0] if result else "not found",
+        sorted(open_ports) or "none",
+    )
     return result[0] if result else None
