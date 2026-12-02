@@ -199,3 +199,23 @@ async def test_unload(hass: HomeAssistant, hkc_entry) -> None:
     entry = await _setup(hass, hkc_entry)
     assert await hass.config_entries.async_unload(entry.entry_id)
     assert entry.state is ConfigEntryState.NOT_LOADED
+
+
+async def test_button_works_while_setup_in_progress(
+    hass: HomeAssistant, hkc_entry
+) -> None:
+    """Pressing the button mid-retry still searches and applies the address."""
+    found = FoundAddress(host="192.168.1.94", port=51826, source="port_scan")
+    reload = AsyncMock(return_value=True)
+    with patch.object(hass.config_entries, "async_reload", reload):
+        entry = await _setup(hass, hkc_entry)
+        hkc_entry.mock_state(hass, ConfigEntryState.SETUP_IN_PROGRESS)
+
+        async def _finish_retry() -> None:
+            hkc_entry.mock_state(hass, ConfigEntryState.SETUP_RETRY)
+
+        hass.loop.call_later(0.05, lambda: hass.async_create_task(_finish_retry()))
+        with patch(FIND_MDNS, AsyncMock(return_value=found)):
+            await entry.runtime_data.async_force_reconnect()
+    assert hkc_entry.data["AccessoryPort"] == 51826
+    reload.assert_awaited_once()

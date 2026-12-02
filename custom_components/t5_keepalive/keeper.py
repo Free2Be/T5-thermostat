@@ -267,9 +267,6 @@ class T5Keeper:
     async def _async_recover(self, hkc: ConfigEntry, *, force: bool) -> None:
         if not force and time.monotonic() < self._next_reload_at:
             return
-        if hkc.state is ConfigEntryState.SETUP_IN_PROGRESS:
-            return
-
         self.status = STATUS_SEARCHING
         self._notify()
 
@@ -285,7 +282,15 @@ class T5Keeper:
                 self.address,
             )
 
+        # Wait out a setup attempt that is already running (each one takes
+        # up to ~10 s); it picks up any address written above.
+        for _ in range(30):
+            if hkc.state is not ConfigEntryState.SETUP_IN_PROGRESS:
+                break
+            await asyncio.sleep(1)
         if hkc.state not in _RELOADABLE:
+            _LOGGER.debug("Not reloading %s: entry is %s", hkc.title, hkc.state.value)
+            self._notify()
             return
 
         if found is not None:
