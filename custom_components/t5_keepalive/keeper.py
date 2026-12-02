@@ -133,13 +133,25 @@ class T5Keeper:
         return f"{host}:{port}"
 
     @property
-    def hkc_device_identifiers(self) -> tuple[str, str] | None:
-        """One identifier of the thermostat's HomeKit device, for via_device."""
+    def hkc_device_id(self) -> str | None:
+        """Device registry id of the thermostat's HomeKit device."""
         dev_reg = dr.async_get(self.hass)
         for device in dr.async_entries_for_config_entry(dev_reg, self.hkc_entry_id):
-            for ident in device.identifiers:
-                return ident
+            return device.id
         return None
+
+    @callback
+    def async_link_device(self) -> None:
+        """Show the keep-alive device as connected via the thermostat."""
+        dev_reg = dr.async_get(self.hass)
+        own = dev_reg.async_get_device(identifiers={(DOMAIN, self.hkc_entry_id)})
+        target = self.hkc_device_id
+        if own is None or target is None or own.via_device_id == target:
+            return
+        try:
+            dev_reg.async_update_device(own.id, via_device_id=target)
+        except Exception:  # noqa: BLE001 - cosmetic only, never block setup
+            _LOGGER.debug("Could not link keep-alive device", exc_info=True)
 
     def _hkc_entities_available(self) -> bool:
         """True if homekit_controller reports any of its entities available."""

@@ -18,6 +18,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: T5KeepAliveConfigEntry) 
     keeper = T5Keeper(hass, entry)
     entry.runtime_data = keeper
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    keeper.async_link_device()
     keeper.async_start()
     entry.async_on_unload(keeper.async_stop)
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))

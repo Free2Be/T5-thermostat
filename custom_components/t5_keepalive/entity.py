@@ -11,7 +11,7 @@ from .keeper import T5Keeper
 
 
 class T5KeepAliveEntity(Entity):
-    """Entity attached to the thermostat's existing HomeKit device."""
+    """Entity on the keep-alive device for one thermostat."""
 
     _attr_has_entity_name = True
     _attr_should_poll = False
@@ -23,15 +23,15 @@ class T5KeepAliveEntity(Entity):
         self._attr_unique_id = f"{keeper.hkc_entry_id}_{key}"
         hkc = keeper.hkc_entry
         name = hkc.title if hkc else "T5"
-        # Since HA 2025.x a device belongs to one integration, so the
-        # watchdog gets its own device, linked to the thermostat.
+        # A device belongs to one integration, so the watchdog gets its own
+        # device. It is linked to the thermostat in async_setup_entry, because
+        # DeviceInfo.via_device is rejected by newer Home Assistant versions.
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, keeper.hkc_entry_id)},
             name=f"{name} Keep-Alive",
             manufacturer="Honeywell T5 Keep-Alive",
             model="HomeKit connection watchdog",
             entry_type=DeviceEntryType.SERVICE,
-            via_device=keeper.hkc_device_identifiers,
         )
 
     async def async_added_to_hass(self) -> None:
