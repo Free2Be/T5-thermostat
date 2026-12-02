@@ -1,0 +1,82 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Choose your T5 thermostat",
+        "description": "Pick the thermostat you paired with the HomeKit Device integration. This integration watches that connection and repairs it when the thermostat drops off.",
+        "data": {
+          "hkc_entry_id": "Thermostat"
+        }
+      },
+      "settings": {
+        "title": "Connection watchdog settings",
+        "description": "Home Assistant is currently using {address} to reach the thermostat.",
+        "data": {
+          "check_interval": "Check every",
+          "grace_period": "Wait this long before stepping in",
+          "static_host": "Thermostat IP address (optional)",
+          "port_scan": "Scan for the thermostat's HomeKit port if it can't be found"
+        },
+        "data_description": {
+          "check_interval": "How often to check that the thermostat is still connected.",
+          "grace_period": "Short drops usually fix themselves. Recovery only starts once the thermostat has been unavailable this long.",
+          "static_host": "If you gave the thermostat a fixed address (DHCP reservation) on your router, enter it here. It is checked even when mDNS announcements are being lost.",
+          "port_scan": "The T5 picks a new HomeKit port when it reboots. If mDNS can't find it, scan the IP above (or the last known IP) for it. At most once every 30 minutes."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "This thermostat is already being watched.",
+      "no_homekit_devices": "No HomeKit devices found. Pair the T5 with the HomeKit Device integration first."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Connection watchdog settings",
+        "data": {
+          "check_interval": "Check every",
+          "grace_period": "Wait this long before stepping in",
+          "static_host": "Thermostat IP address (optional)",
+          "port_scan": "Scan for the thermostat's HomeKit port if it can't be found"
+        },
+        "data_description": {
+          "check_interval": "How often to check that the thermostat is still connected.",
+          "grace_period": "Short drops usually fix themselves. Recovery only starts once the thermostat has been unavailable this long.",
+          "static_host": "If you gave the thermostat a fixed address (DHCP reservation) on your router, enter it here.",
+          "port_scan": "If mDNS can't find the thermostat, scan the IP above (or the last known IP) for its HomeKit port. At most once every 30 minutes."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "connected": { "name": "Connected" }
+    },
+    "button": {
+      "reconnect": { "name": "Reconnect now" }
+    },
+    "sensor": {
+      "status": {
+        "name": "Connection status",
+        "state": {
+          "connected": "Connected",
+          "waiting": "Waiting",
+          "searching": "Searching network",
+          "reconnecting": "Reconnecting",
+          "not_found": "Not found on network",
+          "missing_entry": "HomeKit entry missing"
+        }
+      },
+      "reconnects": { "name": "Reconnects" },
+      "last_reconnect": { "name": "Last reconnect" },
+      "address": { "name": "HomeKit address" }
+    }
+  },
+  "issues": {
+    "unreachable": {
+      "title": "{name} has been offline for {minutes} minutes",
+      "description": "Home Assistant can't reach {name} (last known address {address}), and it could not be found on the network.\n\nCheck that the thermostat shows a Wi-Fi connection on its screen. Then check that your router isn't blocking multicast (mDNS) between Home Assistant and the thermostat, for example through client isolation, a separate IoT network, or IGMP snooping. A DHCP reservation for the thermostat, entered in the keep-alive options, lets it be found without mDNS. Turning on the port scan option helps after the thermostat reboots."
+    }
+  }
+}

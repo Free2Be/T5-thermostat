@@ -1,0 +1,13 @@
+{
+  "domain": "t5_keepalive",
+  "name": "Honeywell T5 Keep-Alive",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": ["homekit_controller", "zeroconf"],
+  "documentation": "https://github.com/Free2Be/T5-thermostat",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/Free2Be/T5-thermostat/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}
